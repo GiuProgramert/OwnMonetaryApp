@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string | null
@@ -56,6 +57,7 @@ export type Database = {
           period_month: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           budget_id: string
@@ -92,6 +94,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -136,6 +139,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           amount_mode: string
@@ -186,6 +190,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string | null
@@ -221,6 +226,7 @@ export type Database = {
           type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -333,6 +339,26 @@ export type Database = {
           movement_type_id: string
           name: string
           total: number
+        }[]
+      }
+      get_debts_month_status: {
+        Args: { p_month: string }
+        Returns: {
+          amount: number
+          amount_mode: string
+          debt_id: string
+          due_date: string
+          due_installment_number: number
+          due_paid: boolean
+          finished: boolean
+          kind: string
+          month_paid_amount: number
+          month_payments_count: number
+          movement_type_color: string
+          name: string
+          next_due_date: string
+          overdue_count: number
+          total_installments: number
         }[]
       }
       get_debts_status: {

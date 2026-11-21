@@ -12,6 +12,7 @@ import ChartSkeleton from "@/components/dashboard/chart-skeleton";
 import BalanceDistributionCard from "@/components/dashboard/balance-distribution-card";
 import BudgetsCard from "@/components/dashboard/budgets-card";
 import UpcomingDebtsCard from "@/components/dashboard/upcoming-debts-card";
+import MonthDebtsCard from "@/components/dashboard/month-debts-card";
 import ExpensesByTypeCard from "@/components/dashboard/expenses-by-type-card";
 import MonthlyFlowCard from "@/components/dashboard/monthly-flow-card";
 import DailyExpensesCard from "@/components/dashboard/daily-expenses-card";
@@ -123,9 +124,14 @@ export default async function ProtectedPage({
         />
       </Suspense>
 
-      <Suspense fallback={<ChartCardSkeleton />}>
-        <UpcomingDebtsCard />
-      </Suspense>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Suspense fallback={<ChartCardSkeleton />}>
+          <UpcomingDebtsCard />
+        </Suspense>
+        <Suspense fallback={<ChartCardSkeleton />}>
+          <MonthDebtsCard />
+        </Suspense>
+      </div>
 
       <Suspense fallback={<ChartCardSkeleton />}>
         <BudgetsCard />

@@ -1,5 +1,6 @@
-import type { DebtStatus } from "@/lib/schemas/debts";
+import type { DebtMonthStatus, DebtStatus } from "@/lib/schemas/debts";
 import { createClient } from "@/lib/supabase/server";
+import { monthToDate } from "@/lib/budgets/month";
 import { addDaysLocal } from "@/lib/debts/due";
 
 export async function getDebts(): Promise<DebtStatus[]> {
@@ -36,6 +37,26 @@ export async function getDebtById(id: string): Promise<DebtStatus | null> {
   const row = (data ?? [])[0] as unknown as DebtStatus | undefined;
 
   return row ?? null;
+}
+
+/** Deudas relevantes para `month` (`YYYY-MM`): vencimiento en el mes, atrasos o pagos en el mes. */
+export async function getDebtsMonthStatus(month: string): Promise<DebtMonthStatus[]> {
+  const supabase = await createClient();
+  const user = await supabase.auth.getUser();
+
+  if (!user.data.user) {
+    throw new Error("User not authenticated");
+  }
+
+  const { data, error } = await supabase.rpc("get_debts_month_status", {
+    p_month: monthToDate(month),
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data ?? []) as unknown as DebtMonthStatus[];
 }
 
 /**

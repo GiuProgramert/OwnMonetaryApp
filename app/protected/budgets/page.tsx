@@ -1,4 +1,4 @@
-import BudgetsMonthFilter from "@/components/budgets/month-filter";
+import MonthFilter from "@/components/month-filter";
 import BudgetsTable from "@/components/budgets/table";
 import BudgetsTotals from "@/components/budgets/totals";
 import TableSkeleton from "@/components/table-skeleton";
@@ -28,7 +28,7 @@ export default async function BudgetsPage({
         </Button>
       </div>
       <div className="space-y-6">
-        <BudgetsMonthFilter month={month} />
+        <MonthFilter month={month} />
         <Suspense fallback={null}>
           <BudgetsTotals month={month} />
         </Suspense>

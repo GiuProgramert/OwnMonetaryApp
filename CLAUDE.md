@@ -155,9 +155,16 @@ por `movements.debt_id` (`ON DELETE SET NULL`, así que borrar una deuda no borr
 Estructura: `lib/schemas/debts.ts`, `lib/services/debts.ts` (servidor) / `debts.client.ts`
 (mutaciones), `lib/debts/due.ts` (helpers de vencimiento en hora local), `components/debts/`,
 `app/protected/debts/**` (incluye `[id]` = detalle y `[id]/pay` = alta de pago). Tabla `debts` más
-las RPC `get_debts_status` y `create_debt_payment`; ver
+las RPC `get_debts_status`, `get_debts_month_status` y `create_debt_payment`; ver
 [`docs/database.md`](docs/database.md#deudas). Plan de origen:
 `docs/plans/debts-implementation.md`.
+
+`/protected/debts` arranca con el resumen de un mes (`?month=YYYY-MM`, mes actual por defecto,
+mismo `MonthFilter` de `components/month-filter.tsx` que Presupuestos): totales Total / Pagado /
+Pendiente y la lista con estado Pagada / Pendiente / Vencida; debajo, el listado completo. El
+dashboard tiene, junto a "Vencimientos" (próximos 7 días), el card "Deudas del mes" (siempre mes
+actual). Ambos salen de `get_debts_month_status` + `summarizeDebtsMonth` (`lib/debts/month.ts`):
+total = pagado en el mes + pendiente, y los atrasos de meses anteriores solo suman en el mes actual.
 
 **Tres reglas:** (1) los pagos se crean solo por `create_debt_payment` (RPC `security invoker` que
 valida deuda y cuenta, y copia el `movement_type_id` de la deuda); nunca insertar directo en

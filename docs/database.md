@@ -249,6 +249,7 @@ Servicios (sin fin definido) y pagos en cuotas, con recordatorio en el dashboard
 | --- | --- | --- |
 | `get_debts_status(p_debt_id)` | Una fila por deuda (todas, o solo `p_debt_id`): columnas de `debts` más `payments_count`, `paid_amount`, `paid_installments`, `remaining_installments`, `remaining_amount`, `finished` y `next_due_date`, calculados al leer | `lib/services/debts.ts` → `getDebts`, `getDebtById`, `getUpcomingDebts` |
 | `create_debt_payment(p_debt_id, p_account_id, p_amount, p_date, p_description)` | Inserta el movimiento `debit` (con el `movement_type_id` de la deuda) y devuelve su id | `lib/services/debts.client.ts` → `createDebtPayment` |
+| `get_debts_month_status(p_month)` | Una fila por deuda relevante para el mes (`YYYY-MM-01`): `due_date`/`due_installment_number`/`due_paid` (el vencimiento que cae en el mes y si está cubierto), `overdue_count` (vencimientos sin cubrir anteriores al mes), `month_paid_amount`/`month_payments_count` (pagos con fecha en el mes) | `lib/services/debts.ts` → `getDebtsMonthStatus` (sección mensual de `/protected/debts` y card "Deudas del mes" del dashboard) |
 
 Ambas son `security invoker` con `set search_path = ''`, como el resto de las RPC de este archivo.
 `get_debts_status` filtra `m.transfer_id is null` en el `left join lateral` que agrega
@@ -262,6 +263,22 @@ trigger ajuste al insertar/editar/borrar un pago queda descuadrado para siempre 
 edita o borra ese movimiento por otro camino (`/protected/movements`). `get_debts_status` calcula
 `next_due_date` como `first_due_date + (payments_count) meses` y `finished` como `is_finished OR
 paid_installments >= total_installments`, siempre a partir de los movimientos reales.
+
+### Resumen mensual (`get_debts_month_status`)
+
+El calendario de una deuda es `due_k = first_due_date + k meses` (`k < total_installments −
+initial_paid_installments` en cuotas, sin tope en servicios), y el vencimiento `k` está **cubierto**
+si `k < payments_count` — la misma cuenta que da `next_due_date`. Para el mes pedido la RPC
+devuelve el vencimiento que cae en él (si hay) y si está cubierto, los vencimientos sin cubrir de
+meses anteriores (`overdue_count`) y lo pagado con fecha dentro del mes (fin exclusivo). Incluye
+la deuda si tuvo pagos en el mes, si tiene vencimiento en el mes o si tiene atrasos; una deuda
+finalizada no tiene pendiente, pero aparece si se pagó algo en el mes.
+
+`lib/debts/month.ts` (`summarizeDebtsMonth`) hace el resto, puro: pendiente = vencimiento del mes
+sin cubrir + atrasos, **estos últimos solo en el mes actual** (en un mes pasado ya figuran en el mes
+en que vencieron); total del mes = pagado en el mes + pendiente. Consecuencia buscada: un pago
+adelantado (hecho el mes anterior) deja la deuda como "Pagada" en este mes sin sumar a su "Pagado",
+porque la plata salió en otro mes.
 
 ⚠️ **`next_due_date` se calcula siempre desde `first_due_date`, nunca encadenando mes a mes.**
 Postgres recorta el 31 de enero + 1 mes al 28 de febrero, pero 31 de enero + 2 meses da 31 de marzo.

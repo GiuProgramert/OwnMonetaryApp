@@ -10,12 +10,12 @@ interface Props {
   month: string;
 }
 
-export default function BudgetsMonthFilter({ month }: Props) {
+export default function MonthFilter({ month }: Props) {
   const router = useRouter();
   const pathname = usePathname();
 
   const goTo = (value: string | undefined) => {
-    router.push(value ? `${pathname}?month=${value}` : pathname);
+    router.push(value ? `${pathname}?month=${value}` : pathname, { scroll: false });
   };
 
   return (

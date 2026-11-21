@@ -98,6 +98,29 @@ export type DebtStatus = Debt & {
   next_due_date: string | null;
 };
 
+/** Fila de `get_debts_month_status`: una deuda relevante para el mes pedido. */
+export type DebtMonthStatus = {
+  debt_id: string;
+  name: string;
+  kind: DebtKind;
+  amount_mode: AmountMode;
+  amount: number;
+  movement_type_color: string;
+  total_installments: number | null;
+  finished: boolean;
+  /** Vencimiento que cae en el mes (`YYYY-MM-DD`), o `null` si no hay. */
+  due_date: string | null;
+  /** Número de cuota de `due_date` (solo cuotas). */
+  due_installment_number: number | null;
+  /** `true` si el vencimiento del mes ya está cubierto por los pagos registrados. */
+  due_paid: boolean;
+  /** Vencimientos sin cubrir anteriores al mes. */
+  overdue_count: number;
+  month_paid_amount: number;
+  month_payments_count: number;
+  next_due_date: string | null;
+};
+
 export const debtPaymentSchema = z.object({
   account_id: z.uuid("Cuenta inválida"),
   // Mismo regex que `movementSchema`: `YYYY-MM-DD` o `YYYY-MM-DDTHH:mm`.
