@@ -21,6 +21,7 @@ export type Database = {
           current_balance: number | null
           id: string
           is_primary: boolean
+          kind: string
           name: string
           updated_at: string | null
           user_id: string | null
@@ -32,6 +33,7 @@ export type Database = {
           current_balance?: number | null
           id?: string
           is_primary?: boolean
+          kind?: string
           name: string
           updated_at?: string | null
           user_id?: string | null
@@ -42,6 +44,7 @@ export type Database = {
           current_balance?: number | null
           id?: string
           is_primary?: boolean
+          kind?: string
           name?: string
           updated_at?: string | null
           user_id?: string | null
@@ -119,6 +122,64 @@ export type Database = {
             columns: ["movement_type_id"]
             isOneToOne: false
             referencedRelation: "movement_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cda_terms: {
+        Row: {
+          account_id: string
+          annual_rate: number
+          created_at: string | null
+          institution: string | null
+          interest_frequency: string
+          maturity_date: string
+          payout_account_id: string | null
+          principal: number
+          start_date: string
+          updated_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          annual_rate: number
+          created_at?: string | null
+          institution?: string | null
+          interest_frequency: string
+          maturity_date: string
+          payout_account_id?: string | null
+          principal: number
+          start_date: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          account_id?: string
+          annual_rate?: number
+          created_at?: string | null
+          institution?: string | null
+          interest_frequency?: string
+          maturity_date?: string
+          payout_account_id?: string | null
+          principal?: number
+          start_date?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cda_terms_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: true
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cda_terms_payout_account_id_fkey"
+            columns: ["payout_account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
         ]
@@ -220,7 +281,9 @@ export type Database = {
           debt_id: string | null
           description: string
           external_id: string | null
+          fund_unit_value: number | null
           id: string
+          investment_account_id: string | null
           movement_type_id: string
           transfer_id: string | null
           type: string
@@ -235,7 +298,9 @@ export type Database = {
           debt_id?: string | null
           description: string
           external_id?: string | null
+          fund_unit_value?: number | null
           id?: string
+          investment_account_id?: string | null
           movement_type_id: string
           transfer_id?: string | null
           type: string
@@ -249,7 +314,9 @@ export type Database = {
           debt_id?: string | null
           description?: string
           external_id?: string | null
+          fund_unit_value?: number | null
           id?: string
+          investment_account_id?: string | null
           movement_type_id?: string
           transfer_id?: string | null
           type?: string
@@ -271,6 +338,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "movements_investment_account_id_fkey"
+            columns: ["investment_account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "movements_movement_type_id_fkey"
             columns: ["movement_type_id"]
             isOneToOne: false
@@ -284,6 +358,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_cda_interest_payment: {
+        Args: {
+          p_account_id: string
+          p_amount: number
+          p_cda_account_id: string
+          p_date: string
+          p_description: string
+        }
+        Returns: string
+      }
       create_debt_payment: {
         Args: {
           p_account_id: string
@@ -291,6 +375,35 @@ export type Database = {
           p_date: string
           p_debt_id: string
           p_description: string
+        }
+        Returns: string
+      }
+      create_fund_operation: {
+        Args: {
+          p_amount: number
+          p_bank_account_id: string
+          p_date: string
+          p_description: string
+          p_direction: string
+          p_fund_account_id: string
+          p_unit_value: number
+        }
+        Returns: string
+      }
+      create_investment: {
+        Args: {
+          p_account_id: string
+          p_annual_rate: number
+          p_color: string
+          p_funding_account_id: string
+          p_institution: string
+          p_interest_frequency: string
+          p_kind: string
+          p_maturity_date: string
+          p_name: string
+          p_payout_account_id: string
+          p_principal: number
+          p_start_date: string
         }
         Returns: string
       }
@@ -401,6 +514,32 @@ export type Database = {
           total: number
         }[]
       }
+      get_investments_status: {
+        Args: { p_account_id?: string }
+        Returns: {
+          account_id: string
+          annual_rate: number
+          color: string
+          current_balance: number
+          fund_last_unit_value: number
+          fund_last_unit_value_date: string
+          fund_missing_unit_values: number
+          fund_net_invested: number
+          fund_units: number
+          institution: string
+          interest_frequency: string
+          interest_payments_count: number
+          kind: string
+          maturity_date: string
+          name: string
+          next_interest_date: string
+          payout_account_id: string
+          payout_account_name: string
+          principal: number
+          returns_total: number
+          start_date: string
+        }[]
+      }
       get_monthly_flow: {
         Args: {
           p_account_id?: string
@@ -424,6 +563,25 @@ export type Database = {
           expense: number
           income: number
         }[]
+      }
+      register_fund_valuation: {
+        Args: { p_account_id: string; p_date: string; p_unit_value: number }
+        Returns: string
+      }
+      update_investment: {
+        Args: {
+          p_account_id: string
+          p_annual_rate: number
+          p_color: string
+          p_institution: string
+          p_interest_frequency: string
+          p_maturity_date: string
+          p_name: string
+          p_payout_account_id: string
+          p_principal: number
+          p_start_date: string
+        }
+        Returns: undefined
       }
       update_transfer: {
         Args: {

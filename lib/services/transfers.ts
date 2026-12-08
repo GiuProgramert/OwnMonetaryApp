@@ -21,7 +21,7 @@ export async function getTransferById(transferId: string) {
 
   const { data, error } = await supabase
     .from("movements")
-    .select("account_id,amount,date,description,type,accounts!inner(name,user_id)")
+    .select("account_id,amount,date,description,type,accounts!movements_account_id_fkey!inner(name,user_id)")
     .eq("transfer_id", transferId)
     .eq("accounts.user_id", user.data.user.id);
 

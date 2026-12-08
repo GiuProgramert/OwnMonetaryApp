@@ -8,14 +8,16 @@ import { useRouter } from "next/navigation";
 
 export default function DeleteAccountForm({
   initialValues,
+  returnTo = "/protected/accounts",
 }: {
   initialValues: Account;
+  returnTo?: string;
 }) {
   const router = useRouter();
 
   const onSubmit = async () => {
     await deleteAccount(initialValues.id);
-    await revalidateMyDataAndRedirect("/protected/accounts");
+    await revalidateMyDataAndRedirect(returnTo);
   };
 
   return (

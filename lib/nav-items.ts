@@ -4,6 +4,7 @@ import {
   Home,
   Shapes,
   Target,
+  TrendingUp,
   User,
   type LucideIcon,
 } from "lucide-react";
@@ -59,6 +60,13 @@ export const navItems: NavItem[] = [
     shortLabel: "Deudas",
     href: "/protected/debts",
     icon: HandCoins,
+    mobilePinned: false,
+  },
+  {
+    label: "Inversiones",
+    shortLabel: "Invers.",
+    href: "/protected/investments",
+    icon: TrendingUp,
     mobilePinned: false,
   },
 ];

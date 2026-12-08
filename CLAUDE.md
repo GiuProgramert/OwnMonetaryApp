@@ -183,6 +183,30 @@ Pagar y editar una deuda se abren desde el listado, el detalle o el dashboard: l
 `/protected`) y la página lo usa para la flecha "<" y para la redirección después de guardar. Sin
 el parámetro, vuelven al detalle.
 
+### Inversiones (`app/protected/investments`)
+
+CDA y fondos mutuos. Una inversión es una **cuenta** con `accounts.kind` (`cda` | `mutual_fund`;
+`bank` por defecto), más `cda_terms` 1:1 para los datos del CDA. Estructura:
+`lib/schemas/investments.ts`, `lib/investments/{kind,cda,fund}.ts` (puros),
+`lib/services/investments.ts` (servidor) / `investments.client.ts` (mutaciones),
+`components/investments/`, `app/protected/investments/**` (`[id]` = detalle, con `interest`,
+`valuation` y `operation`). Ver [`docs/database.md`](docs/database.md#inversiones-cda-y-fondos-mutuos).
+Plan de origen: `docs/plans/investments-implementation.md`.
+
+**Cuatro reglas:** (1) los rendimientos se escriben solo por RPC (`create_cda_interest_payment`,
+`register_fund_valuation`) y los aportes/retiros de un fondo por `create_fund_operation`; ningún
+componente inserta esas filas de `movements`. (2) **No agregar `investment_account_id` ni
+`fund_unit_value` a `movementSchema`**: `updateMovement` hace `.update(parsed.data)` y un default
+`null` las borraría en silencio al editar. (3) Las cuotapartes, el rendimiento acumulado y el
+próximo cobro se calculan al leer (`get_investments_status`); el valor cuota vive en `movements`,
+no en `accounts`. (4) `/protected/accounts` lista solo `kind = 'bank'`, pero `getAccounts()`
+devuelve todo (las transferencias y los selects necesitan las inversiones; `AccountSelect` las
+agrupa bajo "Inversiones").
+
+El tipo "Rendimientos de inversiones" (`investmentReturnMovementTypeId`) se protege como
+`Transferencia` mediante `protectedMovementTypeIds` (`lib/constants.ts`), pero sí se ofrece en los
+selects de tipo.
+
 ### Vista calendario de movimientos (`/protected/movements?view=calendar`)
 
 Vista semanal tipo Google Calendar (un día por vez en mobile) con arrastrar para cambiar la

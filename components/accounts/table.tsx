@@ -10,7 +10,7 @@ import {
 import RecordCard from "@/components/record-card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { Pencil, TrashIcon } from "lucide-react";
+import { Pencil, TrashIcon, TrendingUp } from "lucide-react";
 
 function AccountActions({ id }: { id: string }) {
   return (
@@ -24,6 +24,14 @@ function AccountActions({ id }: { id: string }) {
         <Pencil className="h-6 w-6" />
       </Link>
       <Link
+        aria-label="Convertir en inversión"
+        title="Convertir en inversión"
+        className="flex justify-center items-center rounded-md hover:bg-emerald-500 hover:text-white transition-colors duration-300 h-10 w-10"
+        href={`/protected/investments/create?fromAccountId=${id}`}
+      >
+        <TrendingUp className="h-6 w-6" />
+      </Link>
+      <Link
         aria-label="Eliminar cuenta"
         className="flex justify-center items-center rounded-md hover:bg-red-500 hover:text-white transition-colors duration-300 h-10 w-10"
         href={`/protected/accounts/delete/${id}`}
@@ -35,7 +43,8 @@ function AccountActions({ id }: { id: string }) {
 }
 
 export default async function AccountsTable() {
-  const accounts = await getAccounts();
+  // Las inversiones viven en /protected/investments.
+  const accounts = (await getAccounts()).filter((account) => account.kind === "bank");
 
   return (
     <div className="space-y-2">

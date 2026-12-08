@@ -11,7 +11,7 @@ import RecordCard from "@/components/record-card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { getMovementTypes } from "@/lib/services/movement-types";
-import { transferMovementTypeId } from "@/lib/constants";
+import { protectedMovementTypeIds } from "@/lib/constants";
 
 function MovementTypeActions({ id }: { id: string }) {
   return (
@@ -86,7 +86,7 @@ export default async function MovementTypesTable() {
                       {new Date(movementType.updated_at).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      {movementType.id !== transferMovementTypeId && (
+                      {!protectedMovementTypeIds.includes(movementType.id) && (
                         <div className="flex gap-2">
                           <MovementTypeActions id={movementType.id} />
                         </div>
@@ -117,7 +117,7 @@ export default async function MovementTypesTable() {
                     </div>
                   }
                   actions={
-                    movementType.id !== transferMovementTypeId ? (
+                    !protectedMovementTypeIds.includes(movementType.id) ? (
                       <MovementTypeActions id={movementType.id} />
                     ) : undefined
                   }

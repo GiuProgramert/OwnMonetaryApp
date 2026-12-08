@@ -1,7 +1,7 @@
 import EditAccountForm from "@/components/accounts/edit.form";
 import FormContainer from "@/components/form-container";
 import { getAccountById } from "@/lib/services/accounts";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export default async function EditAccountPage({
   params,
@@ -13,6 +13,11 @@ export default async function EditAccountPage({
 
   if (!account) {
     notFound();
+  }
+
+  // El formulario de cuentas nunca edita una inversión (ni le marca `is_primary`).
+  if (account.kind !== "bank") {
+    redirect(`/protected/investments/edit/${id}`);
   }
 
   return (

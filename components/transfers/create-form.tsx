@@ -13,17 +13,24 @@ import toast from "react-hot-toast";
 
 interface Props {
   accounts: Pick<Account, "id" | "name" | "color">[];
+  initialValues?: Partial<Pick<CreateTransferInput, "from_account_id" | "to_account_id" | "amount" | "description">>;
+  /** A dónde vuelve después de crear; por defecto, movimientos. */
+  returnTo?: string;
 }
 
-export default function CreateTransferForm({ accounts }: Props) {
+export default function CreateTransferForm({
+  accounts,
+  initialValues,
+  returnTo = "/protected/movements",
+}: Props) {
   const methods = useForm<CreateTransferInput>({
     resolver: zodResolver(transferSchema),
     defaultValues: {
       date: nowForInput(),
-      description: "",
-      amount: 0,
-      from_account_id: "",
-      to_account_id: "",
+      description: initialValues?.description ?? "",
+      amount: initialValues?.amount ?? 0,
+      from_account_id: initialValues?.from_account_id ?? "",
+      to_account_id: initialValues?.to_account_id ?? "",
     },
   });
 
@@ -42,7 +49,7 @@ export default function CreateTransferForm({ accounts }: Props) {
       return;
     }
 
-    await revalidateMyDataAndRedirect("/protected/movements");
+    await revalidateMyDataAndRedirect(returnTo);
   };
 
   return (

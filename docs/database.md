@@ -188,6 +188,11 @@ ingreso y la saliente como egreso, para que el "Balance neto" de `/protected/mov
 que le pasó a esa cuenta. Sin filtro de cuenta se siguen excluyendo, porque las dos patas se
 cancelan en el neto pero inflarían ingresos y egresos. Las demás agregaciones no tienen excepción.
 
+**Otra excepción: la suma de cuotapartes de un fondo mutuo** (`get_investments_status`,
+`register_fund_valuation`, `create_fund_operation`) **sí cuenta transferencias.** Los aportes y
+retiros de un fondo *son* transferencias entre una cuenta bancaria y el fondo; excluirlas daría
+siempre 0 cuotapartes. Ver [Inversiones](#inversiones-cda-y-fondos-mutuos).
+
 Diagnóstico de pares desapareados (p. ej. tras borrar una cuenta que participó en transferencias,
 por el `ON DELETE CASCADE` de `movements.account_id`):
 
@@ -285,6 +290,55 @@ Postgres recorta el 31 de enero + 1 mes al 28 de febrero, pero 31 de enero + 2 m
 Encadenar (sumar un mes al resultado anterior) dejaría el día en 28 para siempre a partir de la
 primera vez que el mes recorta.
 
+## Inversiones (CDA y fondos mutuos)
+
+Plan de origen: `docs/plans/investments-implementation.md`. Una inversión es una **cuenta**
+(`accounts.kind`), así que el saldo lo mantiene el trigger de siempre y entra al patrimonio sin
+cambios.
+
+- **`accounts.kind`** (`bank` | `cda` | `mutual_fund`, default `bank`, con `CHECK`). `getAccounts()`
+  devuelve todo; `/protected/accounts` filtra `kind = 'bank'`.
+- **`cda_terms`** (1:1 con la cuenta, `account_id` PK con `ON DELETE CASCADE`): capital, tasa anual,
+  inicio, vencimiento, frecuencia de pago y `payout_account_id` (cuenta bancaria donde se cobran
+  los intereses). RLS por `user_id`.
+- **`movements.investment_account_id`** (`ON DELETE SET NULL`): marca un movimiento como
+  rendimiento de esa inversión (interés de un CDA o ajuste de valor de un fondo). `CHECK`: no puede
+  ser a la vez transferencia ni pago de deuda. Una FK no pasa por RLS y `movements` no tiene
+  `user_id`, así que esta columna **solo se escribe por RPC**, que validan pertenencia y tipo.
+- **`movements.fund_unit_value`** (`numeric(20,6)`, `CHECK > 0`): valor cuota del fondo en un
+  aporte, retiro o ajuste.
+- **Tipo fijo "Rendimientos de inversiones"** (`investmentReturnMovementTypeId` en
+  `lib/constants.ts`, sembrado por la migración, `exclude_from_expense_charts = true`): se ofrece en
+  los selects pero no se edita ni se borra (`protectedMovementTypeIds`).
+
+| Función | Qué hace |
+| --- | --- |
+| `create_investment(...)` | Crea una inversión nueva o convierte una cuenta `bank` existente (`p_account_id`). Con un CDA nuevo crea la transferencia del capital desde `p_funding_account_id`. Nunca deja `is_primary` |
+| `update_investment(...)` | Edita nombre/color y, en CDA, sus términos. No cambia `kind` |
+| `create_cda_interest_payment(...)` | Inserta el `credit` del interés en una cuenta `bank` con `investment_account_id` = el CDA |
+| `register_fund_valuation(p_account_id, p_unit_value, p_date)` | Calcula cuotapartes × valor cuota y registra un ajuste (credit/debit) por la diferencia con el saldo |
+| `create_fund_operation(...)` | Aporte o retiro: llama a `create_transfer` y guarda `fund_unit_value` en la pata del fondo |
+| `get_investments_status(p_account_id)` | Una fila por inversión, con todo lo calculado (ver abajo) |
+
+**Por qué las cuotapartes se calculan y el valor cuota vive en los movimientos.** Cuotapartes =
+Σ ±monto ÷ `fund_unit_value` sobre los movimientos del fondo con `investment_account_id is null`
+(aportes y retiros). Guardar un total o una columna `accounts.current_unit_value` quedaría
+descuadrado si alguien edita o borra un movimiento desde `/protected/movements` (mismo problema que
+`current_balance`). El último valor cuota es el movimiento más reciente del fondo con
+`fund_unit_value`. Rendimiento acumulado, cobros registrados y próximo cobro del CDA también se
+calculan al leer; nada de eso se guarda.
+
+**Por qué el ajuste apunta a un valor absoluto.** `register_fund_valuation` calcula
+`round(cuotapartes × valor cuota)` y registra la diferencia con el saldo actual, no un delta fijo:
+si se corrige el valor cuota de un aporte viejo, la próxima actualización compensa sola. Un
+ajuste de diferencia 0 no se puede insertar (`movements.amount > 0`), así que la RPC lo rechaza.
+Los ajustes cuentan como Ingresos/Egresos del dashboard (no se tocó ninguna RPC existente).
+
+**`next_interest_date`** se calcula siempre desde `start_date` + (cobros registrados + 1) × período,
+nunca encadenando (mismo problema que `next_due_date` en Deudas). Un cobro registrado equivale a un
+período. `update_transfer` solo escribe `account_id`, `amount`, `date` y `description`, así que
+editar un aporte conserva su `fund_unit_value`.
+
 ## `movements.date`: fecha y hora
 
 La columna es `timestamp without time zone` (antes `date`). Plan: `docs/plans/movements-date-timestamp-implementation.md`.
@@ -376,6 +430,7 @@ parecen:
 | `budgets` | Directa | `user_id = (select auth.uid())`. `movement_types` no tiene dueño, así que el presupuesto no puede heredarlo del tipo |
 | `budget_periods` | **Indirecta** | No tiene `user_id`. `EXISTS` contra `budgets` vía `budget_id`, el mismo modelo que `movements` contra `accounts` |
 | `debts` | Directa | `user_id = (select auth.uid())` |
+| `cda_terms` | Directa | `user_id = (select auth.uid())`; la PK es `account_id`, pero el `user_id` propio evita un `EXISTS` contra `accounts` |
 
 Que `movements` no tenga `user_id` es lo que obliga a que todas sus políticas lleven la subconsulta.
 Una política de `movements` que solo referencie columnas de `movements` **no está scopeando por

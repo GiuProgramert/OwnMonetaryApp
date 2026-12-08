@@ -17,7 +17,7 @@ const MOVEMENT_COLUMNS = `
   debt_id,
   created_at,
   updated_at,
-  accounts!inner(name,color,user_id),
+  accounts!movements_account_id_fkey!inner(name,color,user_id),
   movement_types!inner(name,color),
   debts(id,name)
 `;
@@ -131,7 +131,7 @@ export async function getExistingExternalIds(accountId: string, externalIds: str
 
   const { data, error } = await supabase
     .from("movements")
-    .select("external_id, accounts!inner(user_id)")
+    .select("external_id, accounts!movements_account_id_fkey!inner(user_id)")
     .eq("account_id", accountId)
     .eq("accounts.user_id", user.data.user.id)
     .in("external_id", externalIds);

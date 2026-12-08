@@ -16,12 +16,15 @@ export const accountSchema = z.object({
 
 export type createAccount = z.infer<typeof accountSchema>;
 
+export type AccountKind = "bank" | "cda" | "mutual_fund";
+
 export type Account = {
   id: string;
   name: string;
   current_balance: number;
   color: string;
   is_primary: boolean;
+  kind: AccountKind;
   created_at: string;
   updated_at: string;
   user_id: string;
