@@ -5,6 +5,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import MovementTypeBadge from "@/components/movements/type-badge";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -14,7 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatUnits, signedCurrency, unitsFor } from "@/lib/investments/fund";
+import { formatCurrency } from "@/lib/dashboard/format";
+import { formatUnits, unitsFor } from "@/lib/investments/fund";
 import { formatMovementDate } from "@/lib/movements/datetime";
 import type { InvestmentMovement } from "@/lib/schemas/investments";
 import { updateFundUnitValue } from "@/lib/services/investments.client";
@@ -58,7 +60,12 @@ function OperationRow({ fundId, operation }: { fundId: string; operation: Invest
     <TableRow>
       <TableCell className="whitespace-nowrap">{formatMovementDate(operation.date)}</TableCell>
       <TableCell>{operation.description}</TableCell>
-      <TableCell className="text-right whitespace-nowrap">{signedCurrency(signed)}</TableCell>
+      <TableCell className="text-right whitespace-nowrap">
+        {formatCurrency(operation.amount)}
+      </TableCell>
+      <TableCell>
+        <MovementTypeBadge type={operation.type} />
+      </TableCell>
       <TableCell>
         <div className="flex items-center gap-2">
           <Input
@@ -104,6 +111,7 @@ export default function FundOperationsList({ fundId, operations }: Props) {
           <TableHead>Fecha</TableHead>
           <TableHead>Descripción</TableHead>
           <TableHead className="text-right">Monto</TableHead>
+          <TableHead>Naturaleza</TableHead>
           <TableHead>Valor cuota</TableHead>
           <TableHead className="text-right">Cuotapartes</TableHead>
         </TableRow>
