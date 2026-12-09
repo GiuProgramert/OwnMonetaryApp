@@ -64,12 +64,12 @@ export default function MovementTypeCombobox({
           className="w-full justify-between"
         >
           {selected ? (
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <div
                 style={{ backgroundColor: selected.color }}
                 className="w-3 h-3 rounded-full shrink-0"
               />
-              <span>{selected.name}</span>
+              <span className="truncate">{selected.name}</span>
             </div>
           ) : (
             <span className="text-muted-foreground">{placeholder}</span>
@@ -99,12 +99,12 @@ export default function MovementTypeCombobox({
                     handleOpenChange(false);
                   }}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2" title={type.name}>
                     <div
                       style={{ backgroundColor: type.color }}
                       className="w-3 h-3 rounded-full shrink-0"
                     />
-                    <span>{type.name}</span>
+                    <span className="truncate">{type.name}</span>
                   </div>
                 </CommandItem>
               ))}

@@ -3,6 +3,7 @@ import {
   ArrowUpFromLine,
   Banknote,
   CalendarCheck,
+  Eye,
   Pencil,
   RefreshCw,
   TrashIcon,
@@ -53,9 +54,12 @@ export function InvestmentStatusBadges({ investment }: { investment: Investment 
 export function InvestmentActions({
   investment,
   returnTo,
+  showDetail = true,
 }: {
   investment: Investment;
   returnTo: string;
+  /** `false` en el propio detalle, donde el link no tiene sentido. */
+  showDetail?: boolean;
 }) {
   const today = todayInAppTimeZone();
   const id = investment.account_id;
@@ -79,6 +83,16 @@ export function InvestmentActions({
 
   return (
     <>
+      {showDetail && (
+        <Link
+          aria-label="Ver detalle"
+          title="Ver detalle"
+          className={iconLink}
+          href={`/protected/investments/${id}`}
+        >
+          <Eye className="h-6 w-6" />
+        </Link>
+      )}
       {investment.kind === "cda" && investment.next_interest_date && status !== "closed" && (
         <Link
           aria-label="Registrar cobro"

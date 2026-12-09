@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import DateTimePicker from "@/components/date-time-picker";
+import DecimalInput from "@/components/decimal-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCurrency } from "@/lib/dashboard/format";
 import { formatUnits, signedCurrency, valueFor } from "@/lib/investments/fund";
@@ -32,7 +32,6 @@ export default function ValuationForm({ investment, returnTo }: Props) {
 
   const {
     control,
-    register,
     watch,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -76,11 +75,17 @@ export default function ValuationForm({ investment, returnTo }: Props) {
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="unit_value">Valor cuota</Label>
-            <Input
-              id="unit_value"
-              type="number"
-              step="any"
-              {...register("unit_value", { valueAsNumber: true })}
+            <Controller
+              name="unit_value"
+              control={control}
+              render={({ field }) => (
+                <DecimalInput
+                  id="unit_value"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
             {errors.unit_value && (
               <p className="text-sm text-destructive">{errors.unit_value.message}</p>

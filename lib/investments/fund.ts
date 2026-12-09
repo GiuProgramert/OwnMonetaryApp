@@ -15,7 +15,7 @@ export function valueFor(units: number, unitValue: number): number {
 }
 
 export function formatUnits(units: number): string {
-  return units.toLocaleString("es-PY", { maximumFractionDigits: 2 });
+  return units.toLocaleString("es-PY", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 }
 
 /** `+Gs. 100.000` / `-Gs. 400.000` / `Gs. 0`. */

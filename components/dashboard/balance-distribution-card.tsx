@@ -3,7 +3,8 @@ import { getAccountsBalanceDistribution } from "@/lib/services/dashboard";
 import BalancePieChart from "@/components/dashboard/balance-pie-chart";
 
 export default async function BalanceDistributionCard() {
-  const { slices, total, hasNonPositive } = await getAccountsBalanceDistribution();
+  const { slices, total, availableTotal, investedTotal, hasNonPositive } =
+    await getAccountsBalanceDistribution();
 
   return (
     <Card>
@@ -17,7 +18,13 @@ export default async function BalanceDistributionCard() {
         {slices.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no hay cuentas creadas.</p>
         ) : (
-          <BalancePieChart slices={slices} total={total} hasNonPositive={hasNonPositive} />
+          <BalancePieChart
+            slices={slices}
+            total={total}
+            availableTotal={availableTotal}
+            investedTotal={investedTotal}
+            hasNonPositive={hasNonPositive}
+          />
         )}
       </CardContent>
     </Card>

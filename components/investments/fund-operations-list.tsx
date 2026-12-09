@@ -5,7 +5,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import DecimalInput from "@/components/decimal-input";
+import MovementTypeBadge from "@/components/movements/type-badge";
 import {
   Table,
   TableBody,
@@ -14,7 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatUnits, signedCurrency, unitsFor } from "@/lib/investments/fund";
+import { formatCurrency } from "@/lib/dashboard/format";
+import { formatUnits, unitsFor } from "@/lib/investments/fund";
 import { formatMovementDate } from "@/lib/movements/datetime";
 import type { InvestmentMovement } from "@/lib/schemas/investments";
 import { updateFundUnitValue } from "@/lib/services/investments.client";
@@ -27,16 +29,19 @@ interface Props {
 
 function OperationRow({ fundId, operation }: { fundId: string; operation: InvestmentMovement }) {
   const router = useRouter();
-  const [value, setValue] = useState(
-    operation.fund_unit_value !== null ? String(operation.fund_unit_value) : ""
+  const [unitValue, setUnitValue] = useState<number | undefined>(
+    operation.fund_unit_value ?? undefined
   );
   const [saving, setSaving] = useState(false);
 
   const signed = operation.type === "credit" ? operation.amount : -operation.amount;
-  const unitValue = Number(value);
-  const hasValue = value !== "" && unitValue > 0;
+  const hasValue = unitValue !== undefined && unitValue > 0;
 
   const save = async () => {
+    if (unitValue === undefined) {
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -58,16 +63,19 @@ function OperationRow({ fundId, operation }: { fundId: string; operation: Invest
     <TableRow>
       <TableCell className="whitespace-nowrap">{formatMovementDate(operation.date)}</TableCell>
       <TableCell>{operation.description}</TableCell>
-      <TableCell className="text-right whitespace-nowrap">{signedCurrency(signed)}</TableCell>
+      <TableCell className="text-right whitespace-nowrap">
+        {formatCurrency(operation.amount)}
+      </TableCell>
+      <TableCell>
+        <MovementTypeBadge type={operation.type} />
+      </TableCell>
       <TableCell>
         <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            step="any"
+          <DecimalInput
             className="w-32"
             aria-label={`Valor cuota de ${operation.description}`}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
+            value={unitValue}
+            onChange={setUnitValue}
           />
           <Button
             type="button"
@@ -104,6 +112,7 @@ export default function FundOperationsList({ fundId, operations }: Props) {
           <TableHead>Fecha</TableHead>
           <TableHead>Descripción</TableHead>
           <TableHead className="text-right">Monto</TableHead>
+          <TableHead>Naturaleza</TableHead>
           <TableHead>Valor cuota</TableHead>
           <TableHead className="text-right">Cuotapartes</TableHead>
         </TableRow>

@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import RecordCard from "@/components/record-card";
+import MovementTypeBadge from "@/components/movements/type-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -77,11 +78,7 @@ function NatureBadge({ movement }: { movement: Movement }) {
     );
   }
 
-  return (
-    <Badge variant={movement.type === "credit" ? "default" : "destructive"}>
-      {movement.type === "credit" ? "Crédito" : "Débito"}
-    </Badge>
-  );
+  return <MovementTypeBadge type={movement.type} />;
 }
 
 export function ColoredLabel({
