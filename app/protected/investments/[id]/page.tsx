@@ -53,7 +53,11 @@ export default async function InvestmentDetailPage({
           <InvestmentKindBadge investment={investment} />
           <InvestmentStatusBadges investment={investment} />
           <div className="flex gap-1 ml-auto">
-            <InvestmentActions investment={investment} returnTo={`/protected/investments/${id}`} />
+            <InvestmentActions
+              investment={investment}
+              returnTo={`/protected/investments/${id}`}
+              showDetail={false}
+            />
           </div>
         </div>
 
