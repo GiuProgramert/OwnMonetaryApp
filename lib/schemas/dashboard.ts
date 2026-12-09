@@ -4,17 +4,24 @@ export type DashboardFilter = {
   endDate: string | undefined;
 };
 
+/** `available` = cuentas bancarias (`kind = 'bank'`); `invested` = CDA y fondos. */
+export type BalanceGroup = "available" | "invested";
+
 export type AccountBalanceSlice = {
   id: string;
   name: string;
   color: string;
   balance: number;
   percentage: number;
+  group: BalanceGroup;
 };
 
 export type AccountsBalanceDistribution = {
+  /** Ordenadas por grupo: primero las disponibles, después las inversiones. */
   slices: AccountBalanceSlice[];
   total: number;
+  availableTotal: number;
+  investedTotal: number;
   hasNonPositive: boolean;
 };
 

@@ -4,6 +4,7 @@ import { enumerateDays } from "@/lib/dashboard/date-range";
 import {
   DashboardFilter,
   AccountsBalanceDistribution,
+  AccountBalanceSlice,
   ExpenseByType,
   MonthlyFlow,
   DailyExpensesFilter,
@@ -26,15 +27,32 @@ export async function getAccountsBalanceDistribution(): Promise<AccountsBalanceD
   const total = accounts.reduce((sum, account) => sum + account.current_balance, 0);
   const hasNonPositive = accounts.some((account) => account.current_balance <= 0);
 
-  const slices = accounts.map((account) => ({
+  const slices: AccountBalanceSlice[] = accounts.map((account) => ({
     id: account.id,
     name: account.name,
     color: account.color,
     balance: account.current_balance,
     percentage: total > 0 ? (account.current_balance / total) * 100 : 0,
+    group: account.kind === "bank" ? "available" : "invested",
   }));
 
-  return { slices, total, hasNonPositive };
+  // Orden estable: dentro de cada grupo se mantiene el orden de `getAccounts` (por nombre).
+  const ordered = [
+    ...slices.filter((slice) => slice.group === "available"),
+    ...slices.filter((slice) => slice.group === "invested"),
+  ];
+
+  const investedTotal = slices
+    .filter((slice) => slice.group === "invested")
+    .reduce((sum, slice) => sum + slice.balance, 0);
+
+  return {
+    slices: ordered,
+    total,
+    availableTotal: total - investedTotal,
+    investedTotal,
+    hasNonPositive,
+  };
 }
 
 export async function getExpensesByMovementType(
