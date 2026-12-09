@@ -25,13 +25,13 @@ type SelectableAccount = Props["accounts"][number];
 
 function AccountOption({ account }: { account: SelectableAccount }) {
   return (
-    <SelectItem value={account.id}>
-      <div className="flex items-center gap-2">
+    <SelectItem value={account.id} title={account.name}>
+      <div className="flex min-w-0 items-center gap-2">
         <div
           style={{ backgroundColor: account.color }}
           className="w-3 h-3 rounded-full shrink-0"
         />
-        <span>{account.name}</span>
+        <span className="truncate">{account.name}</span>
       </div>
     </SelectItem>
   );
@@ -56,7 +56,7 @@ export default function AccountSelect({
       <SelectTrigger id={id} className="w-full">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="max-w-[calc(100vw-2rem)]">
         {allLabel && <SelectItem value="all">{allLabel}</SelectItem>}
         {hasInvestments ? (
           <>
