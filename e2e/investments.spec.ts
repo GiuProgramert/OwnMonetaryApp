@@ -238,7 +238,7 @@ test.describe("inversiones", () => {
     await selectAccount(page, "bank_account_id", bank);
     await page.getByLabel("Monto", { exact: true }).fill("10000000");
     await page.getByLabel("Valor cuota", { exact: true }).fill("1250");
-    await expect(page.getByTestId("operation-preview")).toHaveText("Compra 8.000 cuotapartes");
+    await expect(page.getByTestId("operation-preview")).toHaveText("Compra 8.000,0000 cuotapartes");
     await page.getByRole("button", { name: "Aportar", exact: true }).click();
     await expect(page).toHaveURL(/\/protected\/investments$/, { timeout: 20_000 });
 
@@ -247,7 +247,7 @@ test.describe("inversiones", () => {
 
     const row = investmentRow(page, fund);
     await expect(row).toContainText(formatGs(10_000_000));
-    await expect(row).toContainText("Cuotapartes: 8.000");
+    await expect(row).toContainText("Cuotapartes: 8.000,0000");
     await expect(row).toContainText("Último valor cuota: 1.250");
   });
 
@@ -269,7 +269,7 @@ test.describe("inversiones", () => {
     // P.6 — sube a 1300.
     await update(1300);
     await expect(page.getByTestId("valuation-preview")).toHaveText(
-      "8.000 cuotapartes × 1.300 = Gs. 10.400.000 (+Gs. 400.000)"
+      "8.000,0000 cuotapartes × 1.300 = Gs. 10.400.000 (+Gs. 400.000)"
     );
     await page.getByRole("button", { name: "Actualizar valor" }).click();
     await expect(page).toHaveURL(/\/protected\/investments$/, { timeout: 20_000 });
@@ -312,7 +312,7 @@ test.describe("inversiones", () => {
     await page.getByLabel(/^Valor cuota de /).fill("1000");
     await page.getByRole("button", { name: "Guardar" }).click();
     await expect(page.getByText("Valor cuota guardado")).toBeVisible();
-    await expect(page.locator("dl").getByText("Cuotapartes", { exact: true }).locator("xpath=..")).toContainText("5.000");
+    await expect(page.locator("dl").getByText("Cuotapartes", { exact: true }).locator("xpath=..")).toContainText("5.000,0000");
 
     await page.goto(`/protected/investments/${id}/valuation`);
     await page.getByLabel("Valor cuota", { exact: true }).fill("1100");
@@ -338,7 +338,7 @@ test.describe("inversiones", () => {
     await fundOperation(page, fund, "out", bank, 1_250_000, 1250);
     await expect(page).toHaveURL(/\/protected\/investments$/, { timeout: 20_000 });
     expect(await accountBalance(supabase, bank)).toBe(11_250_000);
-    await expect(investmentRow(page, fund)).toContainText("Cuotapartes: 7.000");
+    await expect(investmentRow(page, fund)).toContainText("Cuotapartes: 7.000,0000");
   });
 
   test("P.10 — actualizar el valor con fecha anterior al último aporte falla", async ({ page }) => {
