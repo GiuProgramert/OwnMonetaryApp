@@ -6,6 +6,7 @@ import {
   accountIdByName,
   addDays,
   addMonths,
+  clickRowAction,
   createBankAccount,
   createCdaViaUi,
   createFundViaUi,
@@ -192,7 +193,7 @@ test.describe("inversiones", () => {
     await expect(row).toContainText("Cobro pendiente");
     await expect(row).toContainText(displayDate(addMonths(start, 1)));
 
-    await row.getByRole("link", { name: "Registrar cobro" }).click();
+    await clickRowAction(row, "Registrar cobro");
     await expect(page.getByLabel("Monto", { exact: true })).toHaveValue(
       (100_000).toLocaleString("es-PY")
     );
@@ -234,7 +235,7 @@ test.describe("inversiones", () => {
     await createBankAccount(supabase, bank, 20_000_000);
     await createFundViaUi(page, fund);
 
-    await investmentRow(page, fund).getByRole("link", { name: "Aportar" }).click();
+    await clickRowAction(investmentRow(page, fund), "Aportar");
     await selectAccount(page, "bank_account_id", bank);
     await page.getByLabel("Monto", { exact: true }).fill("10000000");
     await page.getByLabel("Valor cuota", { exact: true }).fill("1250");
@@ -262,7 +263,7 @@ test.describe("inversiones", () => {
 
     const update = async (unitValue: number) => {
       await page.goto("/protected/investments");
-      await investmentRow(page, fund).getByRole("link", { name: "Actualizar valor" }).click();
+      await clickRowAction(investmentRow(page, fund), "Actualizar valor");
       await page.getByLabel("Valor cuota", { exact: true }).fill(String(unitValue));
     };
 
@@ -351,7 +352,7 @@ test.describe("inversiones", () => {
     await expect(page).toHaveURL(/\/protected\/investments$/, { timeout: 20_000 });
 
     await page.goto("/protected/investments");
-    await investmentRow(page, fund).getByRole("link", { name: "Actualizar valor" }).click();
+    await clickRowAction(investmentRow(page, fund), "Actualizar valor");
     await page.getByLabel("Valor cuota", { exact: true }).fill("1300");
     await pickDate(page, "date", addDays(todayInAsuncion(), -1));
     await page.getByRole("button", { name: "Actualizar valor" }).click();
@@ -432,7 +433,7 @@ test.describe("inversiones", () => {
     const row = investmentRow(page, cda);
     await expect(row).toContainText("Vencido");
 
-    await row.getByRole("link", { name: "Registrar vencimiento" }).click();
+    await clickRowAction(row, "Registrar vencimiento");
     await expect(page).toHaveURL(/\/protected\/transfers\/create/);
     await expect(page.locator("#from_account_id")).toContainText(cda);
     await expect(page.locator("#to_account_id")).toContainText(bank);
@@ -491,7 +492,7 @@ test.describe("inversiones", () => {
     const fund = uniqueName("investments", "fondo");
 
     await createFundViaUi(page, fund);
-    await investmentRow(page, fund).getByRole("link", { name: "Eliminar inversión" }).click();
+    await clickRowAction(investmentRow(page, fund), "Eliminar inversión");
     await expect(page).toHaveURL(/\/protected\/accounts\/delete\//);
     await page.getByRole("button", { name: "Eliminar", exact: true }).click();
     await expect(page).toHaveURL(/\/protected\/investments$/, { timeout: 20_000 });

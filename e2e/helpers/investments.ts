@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const investmentReturnTypeId = "b3c1d2e4-5f60-4a71-8b92-c3d4e5f60718";
@@ -198,6 +198,13 @@ export async function createFundViaUi(page: Page, name: string) {
 export const investmentRow = (page: Page, name: string) =>
   page.getByRole("row").filter({ hasText: name });
 
+// La columna "Acciones" es un menú desplegable: se abre con "Acciones" y los ítems viven en un
+// portal (rol `menuitem`), fuera de la fila.
+export async function clickRowAction(row: Locator, name: string) {
+  await row.getByRole("button", { name: "Acciones" }).click();
+  await row.page().getByRole("menuitem", { name, exact: true }).click();
+}
+
 // Aporte o retiro a un fondo por la UI, desde la fila del fondo en /protected/investments.
 export async function fundOperation(
   page: Page,
@@ -208,9 +215,7 @@ export async function fundOperation(
   unitValue: number
 ) {
   await page.goto("/protected/investments");
-  await investmentRow(page, fundName)
-    .getByRole("link", { name: direction === "in" ? "Aportar" : "Retirar" })
-    .click();
+  await clickRowAction(investmentRow(page, fundName), direction === "in" ? "Aportar" : "Retirar");
   await selectAccount(page, "bank_account_id", bankName);
   await page.getByLabel("Monto", { exact: true }).fill(String(amount));
   await page.getByLabel("Valor cuota", { exact: true }).fill(String(unitValue));

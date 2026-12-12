@@ -9,15 +9,14 @@ import {
   TrashIcon,
 } from "lucide-react";
 import Link from "next/link";
+import RowActionsMenu, { type RowAction } from "@/components/row-actions-menu";
 import { Badge } from "@/components/ui/badge";
 import { cdaStatus, cdaStatusLabels, isInterestDue } from "@/lib/investments/cda";
 import { investmentKindLabel } from "@/lib/investments/kind";
 import { todayInAppTimeZone } from "@/lib/dashboard/date-range";
 import { withReturnTo } from "@/lib/return-to";
 import type { Investment } from "@/lib/schemas/investments";
-
-const iconLink =
-  "flex justify-center items-center rounded-md hover:bg-blue-500 hover:text-white transition-colors duration-300 h-10 w-10";
+import { cn } from "@/lib/utils";
 
 export function InvestmentKindBadge({ investment }: { investment: Investment }) {
   return <Badge variant="secondary">{investmentKindLabel(investment.kind)}</Badge>;
@@ -50,7 +49,75 @@ export function InvestmentStatusBadges({ investment }: { investment: Investment 
   return null;
 }
 
-/** Acciones de una inversión; `returnTo` es a donde vuelven los formularios después de guardar. */
+/**
+ * Acciones que aplican a una inversión; `returnTo` es a donde vuelven los formularios después
+ * de guardar. La comparten los íconos del detalle y el menú de la tabla.
+ */
+export function investmentActionItems(
+  investment: Investment,
+  returnTo: string,
+  showDetail = true
+): RowAction[] {
+  const today = todayInAppTimeZone();
+  const id = investment.account_id;
+  const status = investment.kind === "cda" ? cdaStatus(investment, today) : null;
+  const operationHref = withReturnTo(`/protected/investments/${id}/operation`, returnTo);
+  const items: RowAction[] = [];
+
+  if (showDetail) {
+    items.push({ label: "Ver detalle", href: `/protected/investments/${id}`, icon: Eye });
+  }
+
+  if (investment.kind === "cda" && investment.next_interest_date && status !== "closed") {
+    items.push({
+      label: "Registrar cobro",
+      href: withReturnTo(`/protected/investments/${id}/interest`, returnTo),
+      icon: Banknote,
+    });
+  }
+
+  if (status === "matured" && investment.payout_account_id) {
+    const params = new URLSearchParams({
+      fromAccountId: id,
+      toAccountId: investment.payout_account_id,
+      amount: String(investment.current_balance),
+      description: `Vencimiento ${investment.name}`,
+      returnTo: "/protected/investments",
+    });
+
+    items.push({
+      label: "Registrar vencimiento",
+      href: `/protected/transfers/create?${params.toString()}`,
+      icon: CalendarCheck,
+    });
+  }
+
+  if (investment.kind === "mutual_fund") {
+    items.push(
+      { label: "Aportar", href: `${operationHref}&direction=in`, icon: ArrowDownToLine },
+      { label: "Retirar", href: `${operationHref}&direction=out`, icon: ArrowUpFromLine },
+      {
+        label: "Actualizar valor",
+        href: withReturnTo(`/protected/investments/${id}/valuation`, returnTo),
+        icon: RefreshCw,
+      }
+    );
+  }
+
+  items.push(
+    { label: "Editar inversión", href: `/protected/investments/edit/${id}`, icon: Pencil },
+    {
+      label: "Eliminar inversión",
+      href: withReturnTo(`/protected/accounts/delete/${id}`, "/protected/investments"),
+      icon: TrashIcon,
+      destructive: true,
+    }
+  );
+
+  return items;
+}
+
+/** Acciones como fila de íconos (detalle de la inversión). */
 export function InvestmentActions({
   investment,
   returnTo,
@@ -61,102 +128,37 @@ export function InvestmentActions({
   /** `false` en el propio detalle, donde el link no tiene sentido. */
   showDetail?: boolean;
 }) {
-  const today = todayInAppTimeZone();
-  const id = investment.account_id;
-  const status = investment.kind === "cda" ? cdaStatus(investment, today) : null;
-
-  const maturityHref = (() => {
-    if (!investment.payout_account_id) {
-      return null;
-    }
-
-    const params = new URLSearchParams({
-      fromAccountId: id,
-      toAccountId: investment.payout_account_id,
-      amount: String(investment.current_balance),
-      description: `Vencimiento ${investment.name}`,
-      returnTo: "/protected/investments",
-    });
-
-    return `/protected/transfers/create?${params.toString()}`;
-  })();
-
   return (
     <>
-      {showDetail && (
-        <Link
-          aria-label="Ver detalle"
-          title="Ver detalle"
-          className={iconLink}
-          href={`/protected/investments/${id}`}
-        >
-          <Eye className="h-6 w-6" />
-        </Link>
-      )}
-      {investment.kind === "cda" && investment.next_interest_date && status !== "closed" && (
-        <Link
-          aria-label="Registrar cobro"
-          title="Registrar cobro"
-          className={iconLink}
-          href={withReturnTo(`/protected/investments/${id}/interest`, returnTo)}
-        >
-          <Banknote className="h-6 w-6" />
-        </Link>
-      )}
-      {status === "matured" && maturityHref && (
-        <Link
-          aria-label="Registrar vencimiento"
-          title="Registrar vencimiento"
-          className={iconLink}
-          href={maturityHref}
-        >
-          <CalendarCheck className="h-6 w-6" />
-        </Link>
-      )}
-      {investment.kind === "mutual_fund" && (
-        <>
+      {investmentActionItems(investment, returnTo, showDetail).map((item) => {
+        const Icon = item.icon;
+
+        return (
           <Link
-            aria-label="Aportar"
-            title="Aportar"
-            className={iconLink}
-            href={`${withReturnTo(`/protected/investments/${id}/operation`, returnTo)}&direction=in`}
+            key={item.label}
+            aria-label={item.label}
+            title={item.label}
+            className={cn(
+              "flex justify-center items-center rounded-md hover:text-white transition-colors duration-300 h-10 w-10",
+              item.destructive ? "hover:bg-red-500" : "hover:bg-blue-500"
+            )}
+            href={item.href}
           >
-            <ArrowDownToLine className="h-6 w-6" />
+            <Icon className="h-6 w-6" />
           </Link>
-          <Link
-            aria-label="Retirar"
-            title="Retirar"
-            className={iconLink}
-            href={`${withReturnTo(`/protected/investments/${id}/operation`, returnTo)}&direction=out`}
-          >
-            <ArrowUpFromLine className="h-6 w-6" />
-          </Link>
-          <Link
-            aria-label="Actualizar valor"
-            title="Actualizar valor"
-            className={iconLink}
-            href={withReturnTo(`/protected/investments/${id}/valuation`, returnTo)}
-          >
-            <RefreshCw className="h-6 w-6" />
-          </Link>
-        </>
-      )}
-      <Link
-        aria-label="Editar inversión"
-        title="Editar inversión"
-        className={iconLink}
-        href={`/protected/investments/edit/${id}`}
-      >
-        <Pencil className="h-6 w-6" />
-      </Link>
-      <Link
-        aria-label="Eliminar inversión"
-        title="Eliminar inversión"
-        className="flex justify-center items-center rounded-md hover:bg-red-500 hover:text-white transition-colors duration-300 h-10 w-10"
-        href={withReturnTo(`/protected/accounts/delete/${id}`, "/protected/investments")}
-      >
-        <TrashIcon className="h-6 w-6" />
-      </Link>
+        );
+      })}
     </>
   );
+}
+
+/** Acciones como menú desplegable (tabla de inversiones). */
+export function InvestmentActionsMenu({
+  investment,
+  returnTo,
+}: {
+  investment: Investment;
+  returnTo: string;
+}) {
+  return <RowActionsMenu items={investmentActionItems(investment, returnTo)} />;
 }
