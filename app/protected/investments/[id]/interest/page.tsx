@@ -14,15 +14,26 @@ export default async function InterestPaymentPage({
 }) {
   const { id } = await params;
   const returnTo = resolveReturnTo((await searchParams).returnTo, `/protected/investments/${id}`);
-  const [investment, accounts] = await Promise.all([getInvestmentById(id), getAccounts()]);
+
+  const [investment, accounts] = await Promise.all([
+    getInvestmentById(id),
+    getAccounts(),
+  ]);
 
   if (!investment || investment.kind !== "cda") {
     notFound();
   }
 
   return (
-    <FormContainer title={`Registrar cobro – ${investment.name}`} href={returnTo}>
-      <InterestPaymentForm investment={investment} accounts={accounts} returnTo={returnTo} />
+    <FormContainer
+      title={`Registrar cobro – ${investment.name}`}
+      href={returnTo}
+    >
+      <InterestPaymentForm
+        investment={investment}
+        accounts={accounts}
+        returnTo={returnTo}
+      />
     </FormContainer>
   );
 }

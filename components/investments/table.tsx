@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RecordCard, { type RecordCardField } from "@/components/record-card";
 import {
-  InvestmentActions,
+  InvestmentActionsMenu,
   InvestmentKindBadge,
   InvestmentStatusBadges,
 } from "@/components/investments/investment-info";
@@ -113,9 +113,7 @@ export default async function InvestmentsTable() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex gap-1">
-                        <InvestmentActions investment={investment} returnTo={RETURN_TO} />
-                      </div>
+                      <InvestmentActionsMenu investment={investment} returnTo={RETURN_TO} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -142,7 +140,7 @@ export default async function InvestmentsTable() {
                       <InvestmentKindBadge investment={investment} />
                     </div>
                   }
-                  actions={<InvestmentActions investment={investment} returnTo={RETURN_TO} />}
+                  actions={<InvestmentActionsMenu investment={investment} returnTo={RETURN_TO} />}
                   fields={[
                     { label: "Valor actual", value: formatCurrency(investment.current_balance) },
                     {

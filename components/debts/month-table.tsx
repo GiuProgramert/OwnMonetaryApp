@@ -1,7 +1,7 @@
 import { CircleDollarSign, Eye } from "lucide-react";
-import Link from "next/link";
 import MonthStatusBadge from "@/components/debts/month-status-badge";
 import RecordCard from "@/components/record-card";
+import RowActionsMenu, { type RowAction } from "@/components/row-actions-menu";
 import {
   Table,
   TableBody,
@@ -65,26 +65,20 @@ function pendingLabel(row: DebtMonthRow): string {
 }
 
 function Actions({ row, returnTo }: { row: DebtMonthRow; returnTo: string }) {
-  return (
-    <>
-      <Link
-        aria-label="Ver deuda"
-        className="flex justify-center items-center rounded-md hover:bg-green-500 hover:text-white transition-colors duration-300 h-10 w-10"
-        href={`/protected/debts/${row.debt_id}`}
-      >
-        <Eye className="h-6 w-6" />
-      </Link>
-      {row.pending > 0 && !row.finished && (
-        <Link
-          aria-label="Pagar deuda"
-          className="flex justify-center items-center rounded-md hover:bg-emerald-500 hover:text-white transition-colors duration-300 h-10 w-10"
-          href={withReturnTo(`/protected/debts/${row.debt_id}/pay`, returnTo)}
-        >
-          <CircleDollarSign className="h-6 w-6" />
-        </Link>
-      )}
-    </>
-  );
+  const items: RowAction[] = [
+    { label: "Ver deuda", href: `/protected/debts/${row.debt_id}`, icon: Eye },
+    ...(row.pending > 0 && !row.finished
+      ? [
+          {
+            label: "Pagar deuda",
+            href: withReturnTo(`/protected/debts/${row.debt_id}/pay`, returnTo),
+            icon: CircleDollarSign,
+          },
+        ]
+      : []),
+  ];
+
+  return <RowActionsMenu items={items} />;
 }
 
 export default async function DebtsMonthTable({ month }: Props) {
@@ -129,9 +123,7 @@ export default async function DebtsMonthTable({ month }: Props) {
                   <MonthStatusBadge state={row.state} />
                 </TableCell>
                 <TableCell>
-                  <div className="flex gap-2">
-                    <Actions row={row} returnTo={returnTo} />
-                  </div>
+                  <Actions row={row} returnTo={returnTo} />
                 </TableCell>
               </TableRow>
             ))}

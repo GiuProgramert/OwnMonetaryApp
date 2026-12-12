@@ -1,6 +1,7 @@
 import { Pencil, TrashIcon, Eye, CircleDollarSign } from "lucide-react";
 import Link from "next/link";
 import RecordCard from "@/components/record-card";
+import RowActionsMenu, { type RowAction } from "@/components/row-actions-menu";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -39,40 +40,31 @@ function DueDate({ debt }: { debt: DebtStatus }) {
 }
 
 function DebtActions({ debt }: { debt: DebtStatus }) {
-  return (
-    <>
-      <Link
-        aria-label="Ver deuda"
-        className="flex justify-center items-center rounded-md hover:bg-green-500 hover:text-white transition-colors duration-300 h-10 w-10"
-        href={`/protected/debts/${debt.id}`}
-      >
-        <Eye className="h-6 w-6" />
-      </Link>
-      {!debt.finished && (
-        <Link
-          aria-label="Pagar deuda"
-          className="flex justify-center items-center rounded-md hover:bg-emerald-500 hover:text-white transition-colors duration-300 h-10 w-10"
-          href={withReturnTo(`/protected/debts/${debt.id}/pay`, "/protected/debts")}
-        >
-          <CircleDollarSign className="h-6 w-6" />
-        </Link>
-      )}
-      <Link
-        aria-label="Editar deuda"
-        className="flex justify-center items-center rounded-md hover:bg-blue-500 hover:text-white transition-colors duration-300 h-10 w-10"
-        href={withReturnTo(`/protected/debts/edit/${debt.id}`, "/protected/debts")}
-      >
-        <Pencil className="h-6 w-6" />
-      </Link>
-      <Link
-        aria-label="Eliminar deuda"
-        className="flex justify-center items-center rounded-md hover:bg-red-500 hover:text-white transition-colors duration-300 h-10 w-10"
-        href={`/protected/debts/delete/${debt.id}`}
-      >
-        <TrashIcon className="h-6 w-6" />
-      </Link>
-    </>
-  );
+  const items: RowAction[] = [
+    { label: "Ver deuda", href: `/protected/debts/${debt.id}`, icon: Eye },
+    ...(!debt.finished
+      ? [
+          {
+            label: "Pagar deuda",
+            href: withReturnTo(`/protected/debts/${debt.id}/pay`, "/protected/debts"),
+            icon: CircleDollarSign,
+          },
+        ]
+      : []),
+    {
+      label: "Editar deuda",
+      href: withReturnTo(`/protected/debts/edit/${debt.id}`, "/protected/debts"),
+      icon: Pencil,
+    },
+    {
+      label: "Eliminar deuda",
+      href: `/protected/debts/delete/${debt.id}`,
+      icon: TrashIcon,
+      destructive: true,
+    },
+  ];
+
+  return <RowActionsMenu items={items} />;
 }
 
 export default async function DebtsTable() {
@@ -145,9 +137,7 @@ export default async function DebtsTable() {
                   )}
                 </TableCell>
                 <TableCell>
-                  <div className="flex gap-2">
-                    <DebtActions debt={debt} />
-                  </div>
+                  <DebtActions debt={debt} />
                 </TableCell>
               </TableRow>
             ))}

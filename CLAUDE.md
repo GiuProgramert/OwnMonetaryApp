@@ -237,6 +237,17 @@ fecha. Componentes en `components/movements/calendar/`, lógica pura en `lib/mov
 - En `MovementsCalendar` el primer render es un `Skeleton` hasta conocer el media query
   (`hooks/use-media-query.ts`): renderizar las dos variantes duplicaría los eventos en el DOM.
 
+### Prompt para IA (`/protected/movements`)
+
+Botón "Analizar con IA": un diálogo con un prompt listo para pegar en un agente, con los
+movimientos de los filtros activos. Archivos: `lib/movements/ai-prompt.ts` (puro:
+`resolvePromptRange`, `buildMovementsPrompt`), `lib/services/movements.prompt-actions.ts` (Server
+Action `generateMovementsPrompt`, se llama al abrir el diálogo) y
+`components/movements/ai-prompt-dialog.tsx`. El período por defecto es el mes actual **solo para el
+prompt** (la lista y las tarjetas siguen sin default); en la vista calendario usa la semana visible.
+Reutiliza `getCalendarMovements` (tope 1000, `truncated`). La marca "transferencia entre cuentas
+propias" sale solo de `transfer_id`, nunca de la descripción.
+
 ### Fecha y hora de movimientos
 
 `movements.date` es `timestamp` (hora local de Paraguay, sin zona). Tres reglas: (1) todo fin de
