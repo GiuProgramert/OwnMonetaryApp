@@ -5,8 +5,10 @@ import TableSkeleton from "@/components/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import CalendarView from "@/components/movements/calendar/calendar-view";
+import MovementsAiPromptDialog from "@/components/movements/ai-prompt-dialog";
 import MovementsViewToggle from "@/components/movements/calendar/view-toggle";
 import { todayInAppTimeZone } from "@/lib/dashboard/date-range";
+import { resolvePromptRange } from "@/lib/movements/ai-prompt";
 import { resolveCalendarWeek } from "@/lib/movements/calendar";
 import { MovementFilter } from "@/lib/schemas/movements";
 import { resolveAccountFilter } from "@/lib/accounts/primary";
@@ -62,6 +64,14 @@ export default async function MovementsPage({
       }
     : params;
 
+  // El default de mes actual es solo del prompt de IA; la tabla y las tarjetas no lo usan.
+  const promptRange = calendarWeek
+    ? { startDate: calendarWeek.startDate, endDate: calendarWeek.endDate }
+    : resolvePromptRange(
+        { startDate: rawParams.startDate, endDate: rawParams.endDate },
+        today
+      );
+
   // Filtros que eligió el usuario, no el default de cuenta principal.
   const hasExplicitFilters = Boolean(
     rawParams.accountId ||
@@ -94,6 +104,12 @@ export default async function MovementsPage({
             <span>Transferir</span>
           </Link>
         </Button>
+        <MovementsAiPromptDialog
+          accountId={accountFilter.accountId}
+          movementTypeId={rawParams.movementTypeId}
+          startDate={promptRange.startDate}
+          endDate={promptRange.endDate}
+        />
         <MovementsViewToggle
           view={isCalendar ? "calendar" : "list"}
           accountParam={accountFilter.param}

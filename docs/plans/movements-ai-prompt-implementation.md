@@ -1,7 +1,7 @@
 # Plan: prompt para analizar los movimientos con un agente de IA
 
 **Fecha:** 2026-12-12
-**Estado:** propuesto — nada implementado todavía
+**Estado:** implementado y probado (2026-12-12) — sin commitear; ver *Notas de cierre*
 
 ## Objetivo
 
@@ -164,7 +164,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
 
 ## Fase 1 — Primitivas
 
-- [ ] **1.1** `npx shadcn@latest add textarea` (estilo `new-york`, ver `components.json`). Después
+- [x] **1.1** `npx shadcn@latest add textarea` (estilo `new-york`, ver `components.json`). Después
   revisar el archivo generado: ⚠️ `shadcn add` suele traer clases de Tailwind v4 que este proyecto
   no tiene (`outline-hidden`, `origin-(--…)`, `field-sizing-content`) y a veces el import de `cn`
   con otra ruta. Reemplazarlas por equivalentes v3 (`outline-none`, etc.) o quitarlas, e importar
@@ -172,7 +172,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
 
 ## Fase 2 — Lógica y servicio
 
-- [ ] **2.1** `lib/movements/ai-prompt.ts` → `resolvePromptRange(params: { startDate?: string;
+- [x] **2.1** `lib/movements/ai-prompt.ts` → `resolvePromptRange(params: { startDate?: string;
   endDate?: string }, today: string): { startDate: string; endDate: string }`, pura (sin `new
   Date()` del ambiente; `today` es `YYYY-MM-DD`):
   - ambas fechas ⇒ tal cual;
@@ -182,7 +182,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
   Las fechas se manipulan como strings/aritmética local, nunca con `toISOString()` (regla de fechas
   de `CLAUDE.md`). Ver el porqué de no usar `resolveDateRange` en *Decisiones tomadas*.
 
-- [ ] **2.2** `lib/movements/ai-prompt.ts` → `buildMovementsPrompt(input): string`, pura. `input`:
+- [x] **2.2** `lib/movements/ai-prompt.ts` → `buildMovementsPrompt(input): string`, pura. `input`:
   `{ range: { startDate, endDate }; accountName: string | null; movementTypeName: string | null;
   movements: Movement[]; truncated: boolean; totals: { income: number; expense: number; net:
   number }; debts: DebtStatus[] }` (`accountName`/`movementTypeName` en `null` = sin filtro).
@@ -237,7 +237,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
     falsas.
   - Si `movements` viene vacío, la función no se llama (lo corta 2.3).
 
-- [ ] **2.3** `lib/services/movements.prompt-actions.ts`, con `"use server"` en la primera línea
+- [x] **2.3** `lib/services/movements.prompt-actions.ts`, con `"use server"` en la primera línea
   (molde: `lib/services/movements.import-actions.ts`). Exporta
   `generateMovementsPrompt(input: { accountId?: string; movementTypeId?: string; startDate: string;
   endDate: string })`:
@@ -256,7 +256,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
   `accountFilter.accountId` (uuid | `undefined`), invariante (1) de "Filtro de cuenta" en
   `CLAUDE.md`. Recibe el rango ya resuelto por la página (4.1); depende de 2.2.
 
-- [ ] **2.4** Totales en el prompt *(propuesta del planificador, aceptada)*: los tres de
+- [x] **2.4** Totales en el prompt *(propuesta del planificador, aceptada)*: los tres de
   `getMovementsTotals`, con el mismo filtro que las filas, y una última línea según
   la restricción 7:
   - con `accountId`: `- Estos totales incluyen las transferencias entre cuentas propias que entraron o salieron de esta cuenta.`
@@ -264,7 +264,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
   Así coinciden con las tarjetas de la página (en la vista lista **solo si** el usuario eligió
   período; ver restricción 1).
 
-- [ ] **2.5** Sección "Deudas involucradas" *(propuesta del planificador, aceptada)*: de
+- [x] **2.5** Sección "Deudas involucradas" *(propuesta del planificador, aceptada)*: de
   `getDebts()`, solo las deudas cuyo `id` aparece en `movements[].debts?.id`. Una viñeta por deuda:
   - en cuotas: `- <name> (En cuotas): cuota de Gs. <amount>, <paid_installments>/<total_installments> cuotas pagadas, faltan Gs. <remaining_amount>. <estado>`
   - servicio: `- <name> (Servicio): Gs. <amount> por período<, monto variable si amount_mode = variable>. <estado>`
@@ -275,7 +275,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
   `ON DELETE SET NULL`); si pasa, la fila conserva el nombre de su columna "Deuda" y simplemente no
   hay viñeta.
 
-- [ ] **2.6** Columna "Naturaleza": la etiqueta de `typeOptions` ("Crédito"/"Débito"), y si
+- [x] **2.6** Columna "Naturaleza": la etiqueta de `typeOptions` ("Crédito"/"Débito"), y si
   `movement.transfer_id !== null`, seguida de ` (transferencia entre cuentas propias)`.
   ⚠️ **La marca sale solo de `transfer_id`.** No mirar la descripción ni el nombre del tipo: el
   usuario registra transferencias a terceros como movimientos normales con "transferencia" en la
@@ -283,7 +283,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
 
 ## Fase 3 — Componente
 
-- [ ] **3.1** `components/movements/ai-prompt-dialog.tsx` (`"use client"`), export default
+- [x] **3.1** `components/movements/ai-prompt-dialog.tsx` (`"use client"`), export default
   `MovementsAiPromptDialog`. Props: `{ accountId: string | undefined; movementTypeId: string |
   undefined; startDate: string; endDate: string }`.
   - Disparador: `<Button variant="outline">` con el ícono `Sparkles` de `lucide-react` y el texto
@@ -303,7 +303,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
     de 1000 movimientos: el prompt incluye solo los primeros 1000."
   - Depende de 1.1 y 2.3.
 
-- [ ] **3.2** "Copiar" en el mismo componente: `navigator.clipboard.writeText(text)` con el
+- [x] **3.2** "Copiar" en el mismo componente: `navigator.clipboard.writeText(text)` con el
   contenido **actual** del textarea (incluidas las ediciones). Éxito ⇒ el botón dice "¡Copiado!"
   (ícono `Check`) durante 2 segundos y vuelve a "Copiar". Si `navigator.clipboard` no existe o la
   promesa falla (por ejemplo, la app abierta por `http://<ip>` desde el celular, donde la API no
@@ -313,7 +313,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
 
 ## Fase 4 — Página
 
-- [ ] **4.1** `app/protected/movements/page.tsx`:
+- [x] **4.1** `app/protected/movements/page.tsx`:
   - Calcular `promptRange`: en la vista calendario, `{ startDate: calendarWeek.startDate, endDate:
     calendarWeek.endDate }`; en la lista, `resolvePromptRange({ startDate: rawParams.startDate,
     endDate: rawParams.endDate }, today)` (`today` ya existe en la página:
@@ -328,10 +328,10 @@ Archivo tocado: `app/protected/movements/page.tsx`.
 
 ## Fase 5 — Cierre
 
-- [ ] **5.1** `npm run lint` y `npm run build`. Donde suele romper: la Server Action importada
+- [x] **5.1** `npm run lint` y `npm run build`. Donde suele romper: la Server Action importada
   desde un Client Component (tiene que estar en su archivo `"use server"`, no en
   `lib/services/movements.ts`), y las clases v4 de `textarea.tsx` (1.1).
-- [ ] **5.2** `CLAUDE.md`: subsección corta "Prompt para IA (`/protected/movements`)" bajo
+- [x] **5.2** `CLAUDE.md`: subsección corta "Prompt para IA (`/protected/movements`)" bajo
   Arquitectura, con: archivos (`lib/movements/ai-prompt.ts`,
   `lib/services/movements.prompt-actions.ts`, `components/movements/ai-prompt-dialog.tsx`), que
   el período por defecto es el mes actual **solo para el prompt** (la lista sigue sin default), que
@@ -339,7 +339,7 @@ Archivo tocado: `app/protected/movements/page.tsx`.
   marca de transferencia sale solo de `transfer_id`. Agregar también al JSDoc de
   `getCalendarMovements` (`lib/services/movements.ts`) que la usa el prompt de IA además del
   calendario.
-- [ ] **5.3** Notas de cierre al final de este documento — *las escribe el orquestador al terminar
+- [x] **5.3** Notas de cierre al final de este documento — *las escribe el orquestador al terminar
   las pruebas, no el implementador.*
 
 ## Criterios de prueba
@@ -436,3 +436,75 @@ El usuario revisó los puntos propuestos y no eliminó ninguno.
   5.2 lo deja escrito en su JSDoc y en `CLAUDE.md`.
 - **El prompt sale de la app con datos financieros reales** hacia el agente que el usuario elija.
   Es la intención de la feature; no se agrega aviso.
+
+## Registro de ejecución
+
+**Inicio:** 2026-12-12. Árbol limpio en `main` (`ff621d6`), salvo `.claude/worktrees/` sin versionar
+(ajeno a este plan).
+
+### Ronda 1 — implementación
+
+- Implementador lanzado con los puntos 1.1 a 5.2.
+- Reporte: 1.1 a 5.2 hechos, lint y build OK según el implementador. Desvíos declarados: en
+  `textarea.tsx` se corrigió el import de `cn` y se quitó `field-sizing-content`; la línea de
+  totales de 2.4 se decide por `accountName === null` (la función no recibe `accountId`).
+- **I-1** (bug, la encontró el orquestador al revisar el diff): `shadcn add textarea` dejó la
+  dependencia npm `cn` (`^0.5.2`) en `package.json` y `package-lock.json`. Nadie la usa y el reporte
+  no la declaró. → al implementador.
+  **Resuelta** (1 ronda): `npm uninstall cn`; `package.json` y `package-lock.json` sin diferencias,
+  lint y build OK.
+
+### Ronda 2 — pruebas
+
+- Tester lanzado con P.1 a P.11 y la suite completa.
+- Reporte: P.1 a P.11 pasan, más una prueba extra de filtros desde la UI. Suite completa: 94 pasan,
+  0 fallan. Sin datos sobrantes en Supabase.
+- **I-2** (test, la levantó el orquestador a partir de una observación del tester): P.11 falló una
+  vez con 446 px contra un viewport de 390 y después pasó. El test mide el diálogo sin esperar a que
+  termine la animación de apertura. → al tester: confirmar la causa midiendo y estabilizar el test.
+  Causa confirmada con mediciones cuadro a cuadro: los 446 px eran `x + width` (96 + 350) a mitad de
+  la animación, porque `zoom-in-95` pisa el `transform` que centra el diálogo. Asentado mide 358×486
+  en (16, 179), entra en 390×844 y no tiene scroll horizontal. La app está bien; P.11 ahora espera
+  `getAnimations()` antes de medir, con las mismas aserciones. `--repeat-each=10`: 10 de 10.
+  **Resuelta** (1 ronda).
+- **I-3** (test): en la suite completa posterior a I-2 (93 pasan, 1 falla), el test de filtros desde
+  la UI superó el timeout de 30 s; hace unos 8 cambios de filtro contra la base remota y ya tardaba
+  28 s. El tester le puso `test.setTimeout(120_000)` solo a ese test; el spec del plan pasa entero
+  (12 tests más el setup). El orquestador vuelve a correr la suite completa con la versión final.
+  **Resuelta** (1 ronda): suite completa con los tests en su versión final, 94 pasan, 0 fallan; lint
+  OK.
+
+## Notas de cierre
+
+**Hecho:** todos los puntos, 1.1 a 5.3. No quedó nada sin hacer.
+
+**Desvíos del plan:**
+
+- `components/ui/textarea.tsx` (1.1): `shadcn add` trajo el import de `cn` desde el paquete `"cn"` y
+  la clase `field-sizing-content`; se corrigió lo primero y se quitó lo segundo.
+- Línea de totales (2.4): la variante "incluyen / no incluyen las transferencias" se decide por
+  `accountName === null`, porque `buildMovementsPrompt` no recibe `accountId` (así lo define 2.2).
+  Solo diferiría con un `accountId` inexistente en la URL, y ese caso no tiene movimientos, así que
+  no llega a generar prompt.
+
+**Incidencias:** tres, resueltas en una ronda cada una; ninguna fue un error de la funcionalidad.
+
+- I-1: `shadcn add` instaló el paquete npm `cn`, sin uso. Desinstalado. ⚠️ Puede repetirse con
+  cualquier `shadcn add`: revisar `git diff package.json` además del archivo generado.
+- I-2: P.11 medía el diálogo a mitad de la animación de apertura.
+- I-3: el test de filtros desde la UI superaba el timeout de 30 s.
+
+**Tests:** `e2e/movements-ai-prompt.spec.ts`, 12 tests (P.1 a P.11 y uno que cambia los filtros desde
+la UI). Para otros tests: `getByLabel("Prompt")` necesita `exact: true`, porque sin eso también
+coincide con el título del diálogo.
+
+**No verificado en ejecución** (solo se leyó el código):
+
+- El corte en 1000 filas: nunca se ejecutó con más de 1000 movimientos.
+- Los estados de error de la Server Action ("Filtros inválidos", "No se pudo generar el prompt").
+- El respaldo de copiado sin `navigator.clipboard`: falta la prueba manual desde el celular por
+  `http://<ip-local>:3000`.
+
+**Observación, fuera de alcance:** la animación de apertura de `DialogContent`
+(`components/ui/dialog.tsx`) hace que el diálogo entre corrido desde abajo a la derecha, porque
+`zoom-in-95` pisa el `transform` que lo centra. Es anterior a este plan y no se tocó.

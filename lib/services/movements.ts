@@ -198,7 +198,8 @@ export const CALENDAR_MAX_ROWS = 1000;
 /**
  * Movimientos de un rango para la vista calendario: sin paginar (la grilla necesita todos los de
  * la semana), con el tope de `db.max_rows` de PostgREST. `truncated` avisa si hay más filas que
- * las devueltas. No reutilizar `getMovements`: su orden es descendente y su página es fija.
+ * las devueltas. La usa también el prompt de IA (`generateMovementsPrompt`): un cambio acá
+ * cambia ambos. No reutilizar `getMovements`: su orden es descendente y su página es fija.
  */
 export async function getCalendarMovements({
   accountId,
